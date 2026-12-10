@@ -1,6 +1,11 @@
 import { useDashboardStore } from '../store/useDashboardStore'
 import type { CoinFilters } from '../types'
-import Widget from './Widget'
+import { Button } from '../ui/atoms/Button'
+import { Input } from '../ui/atoms/Input'
+import { Select } from '../ui/atoms/Select'
+import { Card } from '../ui/molecules/Card'
+import { FormField } from '../ui/molecules/FormField'
+import { FilterBar } from '../ui/organisms/FilterBar'
 
 function FilterPanel() {
   const filters = useDashboardStore((state) => state.filters)
@@ -8,48 +13,48 @@ function FilterPanel() {
   const resetFilters = useDashboardStore((state) => state.resetFilters)
 
   return (
-    <div className="filter-panel">
-      <Widget title="Фільтри вибірки">
-        <form className="filters-form" onSubmit={(event) => event.preventDefault()}>
-          <label>
-            Повна назва монети
-            <input
+    <Card title="Фільтри вибірки">
+      <FilterBar action={<Button onClick={resetFilters}>Скинути фільтри</Button>}>
+        <FormField label="Повна назва монети" message="Пошук лише за повною назвою монети.">
+          {(field) => (
+            <Input
+              {...field}
               type="text"
               value={filters.search}
               onChange={(event) => setFilters({ search: event.target.value })}
               placeholder="Bitcoin"
-              aria-describedby="search-help"
             />
-            <small id="search-help">Пошук лише за повною назвою монети.</small>
-          </label>
+          )}
+        </FormField>
 
-          <label>
-            Порядок вибірки
-            <select
+        <FormField label="Порядок вибірки">
+          {(field) => (
+            <Select
+              {...field}
               value={filters.order}
               onChange={(event) => setFilters({ order: event.target.value as CoinFilters['order'] })}
             >
               <option value="market_cap_desc">За капіталізацією</option>
               <option value="volume_desc">За обсягом торгів</option>
-            </select>
-          </label>
+            </Select>
+          )}
+        </FormField>
 
-          <label>
-            Кількість монет
-            <select
+        <FormField label="Кількість монет">
+          {(field) => (
+            <Select
+              {...field}
               value={filters.limit}
               onChange={(event) => setFilters({ limit: Number(event.target.value) as CoinFilters['limit'] })}
             >
               <option value={10}>10</option>
               <option value={50}>50</option>
               <option value={100}>100</option>
-            </select>
-          </label>
-
-          <button type="button" onClick={resetFilters}>Скинути фільтри</button>
-        </form>
-      </Widget>
-    </div>
+            </Select>
+          )}
+        </FormField>
+      </FilterBar>
+    </Card>
   )
 }
 

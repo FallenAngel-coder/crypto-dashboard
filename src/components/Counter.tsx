@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import Widget from './Widget'
+import { Button } from '../ui/atoms/Button'
+import { Text } from '../ui/atoms/Text'
+import { Card } from '../ui/molecules/Card'
 
 type CounterProps = {
   title: string
@@ -14,24 +16,22 @@ function Counter({ title, initialValue, step, min, max }: CounterProps) {
   const [count, setCount] = useState(startingValue)
 
   return (
-    <Widget title={title}>
-      <p className="counter-value" aria-live="polite">{count}</p>
+    <Card title={title}>
+      <Text variant="metric" aria-live="polite">{count}</Text>
       <div className="button-group">
-        <button
-          type="button"
+        <Button
           aria-label={`Зменшити на ${step}`}
           disabled={count <= min}
           onClick={() => setCount((value) => Math.max(min, value - step))}
-        >−</button>
-        <button
-          type="button"
+        >−</Button>
+        <Button
           aria-label={`Збільшити на ${step}`}
           disabled={count >= max}
           onClick={() => setCount((value) => Math.min(max, value + step))}
-        >+</button>
-        <button type="button" onClick={() => setCount(startingValue)}>Скинути</button>
+        >+</Button>
+        <Button onClick={() => setCount(startingValue)}>Скинути</Button>
       </div>
-    </Widget>
+    </Card>
   )
 }
 

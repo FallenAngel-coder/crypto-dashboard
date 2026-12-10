@@ -9,6 +9,7 @@ import ChartWidget from './ChartWidget'
 import { useDebounce } from '../hooks/useDebounce'
 import { useCoins } from '../hooks/useCoins'
 import type { SortDirection, SortField } from '../types'
+import { StatusMessage } from '../ui/molecules/StatusMessage'
 
 function DashboardContainer() {
   const filters = useDashboardStore((state) => state.filters)
@@ -53,9 +54,9 @@ function DashboardContainer() {
     <>
       <FilterPanel />
 
-      {loading ? <p role="status">Завантаження даних…</p>
-        : error ? <p className="error" role="alert">{error}</p>
-          : coins.length === 0 ? <p>Даних немає</p>
+      {loading ? <StatusMessage variant="loading">Завантаження даних…</StatusMessage>
+        : error ? <StatusMessage variant="error">{error}</StatusMessage>
+          : coins.length === 0 ? <StatusMessage>Даних немає</StatusMessage>
             : (
               <div className="kpi-grid">
                 {coins.slice(0, 3).map((coin) => (
@@ -71,9 +72,7 @@ function DashboardContainer() {
               </div>
             )}
 
-      <div className="widget-grid">
-        <Counter title="Лічильник" initialValue={0} step={1} min={0} max={10} />
-      </div>
+      <Counter title="Лічильник" initialValue={0} step={1} min={0} max={10} />
 
       <div hidden={!hasData}>
         <FilteredList title="Список монет" items={coins.slice(0, 6)} />

@@ -1,13 +1,12 @@
 import { Outlet } from 'react-router'
+import { Text } from '../ui/atoms/Text'
 import Toggle from './Toggle'
 
 function Layout() {
   return (
     <main className="dashboard">
-      <h1>Крипторинок</h1>
-      <div className="theme-control">
-        <Toggle title="Тема застосунку" />
-      </div>
+      <Text as="h1" variant="title">Крипторинок</Text>
+      <Toggle title="Тема застосунку" />
       <Outlet />
     </main>
   )

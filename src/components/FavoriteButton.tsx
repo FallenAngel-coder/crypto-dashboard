@@ -1,4 +1,5 @@
 import { useDashboardStore } from '../store/useDashboardStore'
+import { Button } from '../ui/atoms/Button'
 
 type FavoriteButtonProps = {
   id: string
@@ -10,9 +11,9 @@ function FavoriteButton({ id, name }: FavoriteButtonProps) {
   const toggleFavorite = useDashboardStore((state) => state.toggleFavorite)
 
   return (
-    <button
+    <Button
       className="favorite-button"
-      type="button"
+      size="small"
       aria-pressed={isFavorite}
       aria-label={isFavorite ? `Видалити ${name} з обраного` : `Додати ${name} до обраного`}
       onClick={(event) => {
@@ -22,7 +23,7 @@ function FavoriteButton({ id, name }: FavoriteButtonProps) {
       onKeyDown={(event) => event.stopPropagation()}
     >
       {isFavorite ? '★ В обраному' : '☆ В обране'}
-    </button>
+    </Button>
   )
 }
 

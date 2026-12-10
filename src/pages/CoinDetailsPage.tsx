@@ -1,5 +1,8 @@
-import { Link, useParams } from 'react-router'
-import Widget from '../components/Widget'
+import { useParams } from 'react-router'
+import { TextLink } from '../ui/atoms/TextLink'
+import { Card } from '../ui/molecules/Card'
+import { KeyValueList } from '../ui/molecules/KeyValueList'
+import { StatusMessage } from '../ui/molecules/StatusMessage'
 import FavoriteButton from '../components/FavoriteButton'
 import { useCoinDetails } from '../hooks/useCoinDetails'
 
@@ -14,33 +17,31 @@ function CoinDetailsPage() {
   const { data, loading, error, notFound } = useCoinDetails(id)
   const market = data?.market_data
   const change = market?.price_change_percentage_24h
+  const changeText = change == null
+    ? '—'
+    : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change).toFixed(2)}%`
 
   return (
-    <>
-      <Link className="back-link" to="/">Назад</Link>
-      {loading ? <p role="status">Завантаження деталей монети…</p>
-        : notFound ? <p role="status">Монету не знайдено</p>
-          : error ? <p className="error" role="alert">{error}</p>
+    <div>
+      <TextLink to="/" variant="standalone">Назад</TextLink>
+      {loading ? <StatusMessage variant="loading">Завантаження деталей монети…</StatusMessage>
+        : notFound ? <StatusMessage>Монету не знайдено</StatusMessage>
+          : error ? <StatusMessage variant="error">{error}</StatusMessage>
             : data && (
-              <Widget title={data.name ?? '—'}>
+              <Card title={data.name ?? '—'}>
                 <FavoriteButton id={data.id} name={data.name ?? data.id} />
-                <dl className="coin-details">
-                  <div><dt>Символ</dt><dd>{data.symbol?.toUpperCase() ?? '—'}</dd></div>
-                  <div><dt>Поточна ціна, USD</dt><dd>{formatUsd(market?.current_price?.usd)}</dd></div>
-                  <div>
-                    <dt>Зміна за 24 години, %</dt>
-                    <dd>{change == null
-                      ? '—'
-                      : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change).toFixed(2)}%`}</dd>
-                  </div>
-                  <div><dt>Обсяг торгів за 24 години, USD</dt><dd>{formatUsd(market?.total_volume?.usd)}</dd></div>
-                  <div><dt>Максимальна ціна за 24 години, USD</dt><dd>{formatUsd(market?.high_24h?.usd)}</dd></div>
-                  <div><dt>Мінімальна ціна за 24 години, USD</dt><dd>{formatUsd(market?.low_24h?.usd)}</dd></div>
-                  <div><dt>Монети в обігу</dt><dd>{market?.circulating_supply?.toLocaleString('uk-UA') ?? '—'}</dd></div>
-                </dl>
-              </Widget>
+                <KeyValueList items={[
+                  { label: 'Символ', value: data.symbol?.toUpperCase() ?? '—' },
+                  { label: 'Поточна ціна, USD', value: formatUsd(market?.current_price?.usd) },
+                  { label: 'Зміна за 24 години, %', value: changeText },
+                  { label: 'Обсяг торгів за 24 години, USD', value: formatUsd(market?.total_volume?.usd) },
+                  { label: 'Максимальна ціна за 24 години, USD', value: formatUsd(market?.high_24h?.usd) },
+                  { label: 'Мінімальна ціна за 24 години, USD', value: formatUsd(market?.low_24h?.usd) },
+                  { label: 'Монети в обігу', value: market?.circulating_supply?.toLocaleString('uk-UA') ?? '—' },
+                ]} />
+              </Card>
             )}
-    </>
+    </div>
   )
 }
 

@@ -1,5 +1,7 @@
 import { useDashboardStore } from '../store/useDashboardStore'
-import Widget from './Widget'
+import { Button } from '../ui/atoms/Button'
+import { Text } from '../ui/atoms/Text'
+import { Card } from '../ui/molecules/Card'
 
 type ToggleProps = {
   title: string
@@ -11,12 +13,12 @@ function Toggle({ title }: ToggleProps) {
   const isDark = theme === 'dark'
 
   return (
-    <Widget title={title}>
-      {isDark ? <p>Активний режим: темний.</p> : <p>Активний режим: світлий.</p>}
-      <button type="button" aria-pressed={isDark} onClick={toggleTheme}>
+    <Card title={title}>
+      <Text>Активний режим: {isDark ? 'темний' : 'світлий'}.</Text>
+      <Button aria-pressed={isDark} onClick={toggleTheme}>
         Перемкнути оформлення
-      </button>
-    </Widget>
+      </Button>
+    </Card>
   )
 }
 

@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import type { Coin } from '../types'
 import { filterCoins } from '../filterCoins'
-import Widget from './Widget'
+import { Select } from '../ui/atoms/Select'
+import { Text } from '../ui/atoms/Text'
+import { Card } from '../ui/molecules/Card'
+import { FormField } from '../ui/molecules/FormField'
+import { StatusMessage } from '../ui/molecules/StatusMessage'
 import FavoriteButton from './FavoriteButton'
 
 type FilteredListProps = {
@@ -14,20 +18,21 @@ function FilteredList({ title, items }: FilteredListProps) {
   const filteredItems = filterCoins(items, category)
 
   return (
-    <Widget title={title}>
-      <label className="filter">
-        Напрямок зміни ціни
-        <select value={category} onChange={(event) => setCategory(event.target.value)}>
-          <option value="all">Усі</option>
-          <option value="rising">Зростають</option>
-          <option value="falling">Падають</option>
-        </select>
-      </label>
-      {filteredItems.length === 0 ? <p>Монет для цієї категорії немає.</p> : (
+    <Card title={title}>
+      <FormField label="Напрямок зміни ціни">
+        {(field) => (
+          <Select {...field} value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="all">Усі</option>
+            <option value="rising">Зростають</option>
+            <option value="falling">Падають</option>
+          </Select>
+        )}
+      </FormField>
+      {filteredItems.length === 0 ? <StatusMessage>Монет для цієї категорії немає.</StatusMessage> : (
         <ul className="coin-list">
           {filteredItems.map((coin) => (
             <li key={coin.id}>
-              <div><strong>{coin.name}</strong> <span className="symbol">{coin.symbol.toUpperCase()}</span></div>
+              <div><strong>{coin.name}</strong> <Text as="span" variant="muted">{coin.symbol.toUpperCase()}</Text></div>
               <div className="coin-values">
                 <span>{coin.current_price === null
                   ? '—'
@@ -41,7 +46,7 @@ function FilteredList({ title, items }: FilteredListProps) {
           ))}
         </ul>
       )}
-    </Widget>
+    </Card>
   )
 }
 

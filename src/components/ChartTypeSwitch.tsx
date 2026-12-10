@@ -1,4 +1,5 @@
 import type { ChartType } from '../types'
+import { Button } from '../ui/atoms/Button'
 
 type ChartTypeSwitchProps = {
   type: ChartType
@@ -8,12 +9,12 @@ type ChartTypeSwitchProps = {
 function ChartTypeSwitch({ type, onChange }: ChartTypeSwitchProps) {
   return (
     <div className="button-group" role="group" aria-label="Тип графіка">
-      <button type="button" aria-pressed={type === 'bar'} onClick={() => onChange('bar')}>
+      <Button aria-pressed={type === 'bar'} onClick={() => onChange('bar')}>
         Стовпчиковий
-      </button>
-      <button type="button" aria-pressed={type === 'line'} onClick={() => onChange('line')}>
+      </Button>
+      <Button aria-pressed={type === 'line'} onClick={() => onChange('line')}>
         Лінійний
-      </button>
+      </Button>
     </div>
   )
 }

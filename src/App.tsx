@@ -10,7 +10,7 @@ function App() {
   const theme = useDashboardStore((state) => state.theme)
 
   return (
-    <div className={`app theme-${theme}`}>
+    <div className="app ui-theme" data-theme={theme}>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />

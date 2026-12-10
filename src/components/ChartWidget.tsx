@@ -1,27 +1,35 @@
 import { useDashboardStore } from '../store/useDashboardStore'
 import type { Coin } from '../types'
 import ChartTypeSwitch from './ChartTypeSwitch'
-import PriceChart from './PriceChart'
-import Widget from './Widget'
+import { Text } from '../ui/atoms/Text'
+import { Card } from '../ui/molecules/Card'
+import { StatusMessage } from '../ui/molecules/StatusMessage'
+import { SeriesChart } from '../ui/organisms/SeriesChart'
 
 function ChartWidget({ coins }: { coins: Coin[] }) {
   const chartType = useDashboardStore((state) => state.chartType)
   const setChartType = useDashboardStore((state) => state.setChartType)
   const data = coins.slice(0, 10).map((coin) => ({
-    name: coin.name,
-    price: coin.current_price,
+    label: coin.name,
+    value: coin.current_price,
   }))
 
   return (
-    <div className="chart-widget">
-      <Widget title="Порівняння цін монет">
-        <p>До 10 монет поточної вибірки. Ціни в USD. Відсутні ціни не відображаються.</p>
-        <ChartTypeSwitch type={chartType} onChange={setChartType} />
-        {data.some((coin) => coin.price != null)
-          ? <PriceChart data={data} type={chartType} />
-          : <p role="status">Немає цін для побудови графіка.</p>}
-      </Widget>
-    </div>
+    <Card title="Порівняння цін монет">
+      <Text variant="muted">До 10 монет поточної вибірки. Ціни в USD. Відсутні ціни не відображаються.</Text>
+      <ChartTypeSwitch type={chartType} onChange={setChartType} />
+      {data.some((coin) => coin.value != null)
+        ? (
+          <SeriesChart
+            data={data}
+            type={chartType}
+            label={`${chartType === 'bar' ? 'Стовпчиковий' : 'Лінійний'} графік цін у USD`}
+            seriesLabel="Ціна, USD"
+            formatValue={(value) => value.toLocaleString('uk-UA', { style: 'currency', currency: 'USD' })}
+          />
+        )
+        : <StatusMessage>Немає цін для побудови графіка.</StatusMessage>}
+    </Card>
   )
 }
 

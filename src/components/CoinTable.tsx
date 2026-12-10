@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router'
 import type { Coin, SortDirection, SortField } from '../types'
-import Widget from './Widget'
+import { Card } from '../ui/molecules/Card'
+import { DataTable } from '../ui/organisms/DataTable'
 import FavoriteButton from './FavoriteButton'
 
 type CoinTableProps = {
@@ -12,73 +13,46 @@ type CoinTableProps = {
 
 function CoinTable({ coins, sortField, sortDirection, onSort }: CoinTableProps) {
   const navigate = useNavigate()
-  const directionLabel = sortDirection === 'asc' ? '↑' : '↓'
-  const ariaSort = sortDirection === 'asc' ? 'ascending' : 'descending'
-
-  function handleSelect(id: string) {
-    navigate(`/coin/${encodeURIComponent(id)}`)
-  }
+  const direction = sortDirection === 'asc' ? 'ascending' : 'descending'
+  const columns = [
+    { id: 'name', label: 'Назва монети', sort: sortField === 'name' ? direction : 'none', onSort: () => onSort('name') },
+    { id: 'symbol', label: 'Символ' },
+    { id: 'price', label: 'Ціна, USD', align: 'end', sort: sortField === 'current_price' ? direction : 'none', onSort: () => onSort('current_price') },
+    { id: 'change', label: 'Зміна за 24 години, %', align: 'end' },
+    { id: 'cap', label: 'Капіталізація, USD', align: 'end' },
+  ] as const
+  const rows = coins.map((coin) => ({
+    id: coin.id,
+    label: `Відкрити деталі ${coin.name}`,
+    cells: {
+      name: (
+        <div className="coin-name">
+          <span>{coin.name}</span>
+          <FavoriteButton id={coin.id} name={coin.name} />
+        </div>
+      ),
+      symbol: coin.symbol.toUpperCase(),
+      price: coin.current_price === null
+        ? '—'
+        : coin.current_price.toLocaleString('uk-UA', { style: 'currency', currency: 'USD' }),
+      change: coin.price_change_percentage_24h === null
+        ? '—'
+        : `${coin.price_change_percentage_24h > 0 ? '+' : coin.price_change_percentage_24h < 0 ? '−' : ''}${Math.abs(coin.price_change_percentage_24h).toFixed(2)}%`,
+      cap: coin.market_cap === null
+        ? '—'
+        : coin.market_cap.toLocaleString('uk-UA', { style: 'currency', currency: 'USD' }),
+    },
+  }))
 
   return (
-    <div className="coin-table">
-      <Widget title="Таблиця монет">
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" aria-sort={sortField === 'name' ? ariaSort : 'none'}>
-                  <button type="button" onClick={() => onSort('name')}>
-                    Назва монети {sortField === 'name' && directionLabel}
-                  </button>
-                </th>
-                <th scope="col">Символ</th>
-                <th scope="col" aria-sort={sortField === 'current_price' ? ariaSort : 'none'}>
-                  <button type="button" onClick={() => onSort('current_price')}>
-                    Ціна, USD {sortField === 'current_price' && directionLabel}
-                  </button>
-                </th>
-                <th scope="col">Зміна за 24 години, %</th>
-                <th scope="col">Капіталізація, USD</th>
-              </tr>
-            </thead>
-            <tbody>
-              {coins.map((coin) => (
-                <tr
-                  key={coin.id}
-                  className="coin-row"
-                  tabIndex={0}
-                  aria-label={`Відкрити деталі ${coin.name}`}
-                  onClick={() => handleSelect(coin.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault()
-                      handleSelect(coin.id)
-                    }
-                  }}
-                >
-                  <td>
-                    <div className="coin-name">
-                      <span>{coin.name}</span>
-                      <FavoriteButton id={coin.id} name={coin.name} />
-                    </div>
-                  </td>
-                  <td>{coin.symbol.toUpperCase()}</td>
-                  <td>{coin.current_price === null
-                    ? '—'
-                    : coin.current_price.toLocaleString('uk-UA', { style: 'currency', currency: 'USD' })}</td>
-                  <td>{coin.price_change_percentage_24h === null
-                    ? '—'
-                    : `${coin.price_change_percentage_24h > 0 ? '+' : coin.price_change_percentage_24h < 0 ? '−' : ''}${Math.abs(coin.price_change_percentage_24h).toFixed(2)}%`}</td>
-                  <td>{coin.market_cap === null
-                    ? '—'
-                    : coin.market_cap.toLocaleString('uk-UA', { style: 'currency', currency: 'USD' })}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Widget>
-    </div>
+    <Card title="Таблиця монет">
+      <DataTable
+        label="Таблиця монет"
+        columns={columns}
+        rows={rows}
+        onRowActivate={(id) => navigate(`/coin/${encodeURIComponent(id)}`)}
+      />
+    </Card>
   )
 }
 

@@ -1,0 +1,11 @@
+.story-preview {
+  padding: var(--space-6);
+}
+
+.story-preview > * {
+  max-width: var(--page-width);
+}
+
+.story-preview[data-view-mode='story'] {
+  min-height: 100vh;
+}
